@@ -1,0 +1,74 @@
+# ── Dependencies & Build ──────────────────────────────────────
+# Large binary/generated folders — consume tokens without value
+node_modules/
+dist/
+build/
+.playwright-artifacts/
+playwright/.cache/
+package-lock.json
+
+# ── Test Results & Reports ────────────────────────────────────
+playwright-report/
+test-results/
+blob-report/
+coverage/
+agent-report.md
+agent-screenshots/
+
+# ── Visual Snapshots & Media ──────────────────────────────────
+# Binary files: not readable as text, waste context window
+tests/visual/visual.spec.ts-snapshots/
+**/*.png
+**/*.jpg
+**/*.jpeg
+**/*.gif
+**/*.svg
+**/*.pdf
+**/*.mp4
+**/*.webp
+
+# ── Secrets & Sensitive Config ────────────────────────────────
+# NEVER expose these to the model context
+.env
+.env.*
+*.local.json
+*.local.yaml
+*.local.yml
+.npmrc
+.yarnrc
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Claude Code local config — may contain API keys in allow rules
+.claude/
+
+# ── Logs & Temporary Files ────────────────────────────────────
+*.log
+logs/
+.cache/
+.npm/
+tmp/
+temp/
+
+# Orchestrator state
+iniciar/.last_error
+
+# Llama-generated draft (large intermediate artifact)
+iniciar/rascunho_gerado_pelo_llama.md
+
+# ── Enhanced agent runtime files ──────────────────────────────
+# Binary / JSON runtime state — not useful as model context
+agent/.memory.json
+agent/.metrics.json
+agent/enhanced-report.md
+agent/screenshots/
+
+# ── OS & Editor Noise ─────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.git/
+*.swp

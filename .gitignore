@@ -1,0 +1,11 @@
+node_modules/
+playwright-report/
+test-results/
+.env
+*.log
+dist/
+.DS_Store
+agent-screenshots/
+agent/screenshots/
+agent/.metrics.json
+agent/.memory.json

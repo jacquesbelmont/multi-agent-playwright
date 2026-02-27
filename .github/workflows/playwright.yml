@@ -1,0 +1,115 @@
+name: Playwright Tests
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  # ────────────────────────────────────────────────────────────────────────────
+  # Job 1 – API Tests
+  # ────────────────────────────────────────────────────────────────────────────
+  test-api:
+    name: API Tests – Restful Booker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run API tests
+        run: npm run test:api -- --reporter=list,json,html
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/results.json
+
+      - name: Write API summary to GitHub Actions job summary
+        if: always()
+        run: |
+          echo "## API Test Results" >> $GITHUB_STEP_SUMMARY
+          if [ -f test-results/results.json ]; then
+            node -e "
+              const r = JSON.parse(require('fs').readFileSync('test-results/results.json','utf8'));
+              const passed = r.stats.expected;
+              const failed = r.stats.unexpected;
+              const total = passed + failed;
+              console.log('| Metric | Count |');
+              console.log('|--------|-------|');
+              console.log(\`| Passed | \${passed} |\`);
+              console.log(\`| Failed (bugs found) | \${failed} |\`);
+              console.log(\`| Total  | \${total} |\`);
+            " >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload API test report
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: api-playwright-report
+          path: playwright-report/
+          retention-days: 14
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # Job 2 – UI Tests
+  # ────────────────────────────────────────────────────────────────────────────
+  test-ui:
+    name: UI Tests – Shady Meadows (automationintesting.online)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run UI tests
+        run: npm run test:ui -- --reporter=list,json,html
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/ui-results.json
+
+      - name: Write UI summary to GitHub Actions job summary
+        if: always()
+        run: |
+          echo "## UI Test Results" >> $GITHUB_STEP_SUMMARY
+          if [ -f test-results/ui-results.json ]; then
+            node -e "
+              const r = JSON.parse(require('fs').readFileSync('test-results/ui-results.json','utf8'));
+              const passed = r.stats.expected;
+              const failed = r.stats.unexpected;
+              const total = passed + failed;
+              console.log('| Metric | Count |');
+              console.log('|--------|-------|');
+              console.log(\`| Passed | \${passed} |\`);
+              console.log(\`| Failed (bugs found) | \${failed} |\`);
+              console.log(\`| Total  | \${total} |\`);
+            " >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload UI test report
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: ui-playwright-report
+          path: playwright-report/
+          retention-days: 14

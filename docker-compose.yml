@@ -1,0 +1,56 @@
+version: '3.9'
+
+# ─── Shared environment for all services ─────────────────────────────────────
+x-common-env: &common-env
+  CI: "true"
+  # Pass the Anthropic key into the container for the agent service.
+  # Set it in a .env file or export it before running docker compose.
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+
+services:
+
+  # ── API test suite ──────────────────────────────────────────────────────────
+  test-api:
+    build: .
+    image: multi-agent-playwright:latest
+    command: ["npx", "playwright", "test", "tests/api", "--reporter=list,html"]
+    environment:
+      <<: *common-env
+    volumes:
+      - ./playwright-report:/app/playwright-report
+      - ./test-results:/app/test-results
+
+  # ── UI test suite (Chromium) ────────────────────────────────────────────────
+  test-ui:
+    build: .
+    image: multi-agent-playwright:latest
+    command: ["npx", "playwright", "test", "tests/ui", "--project=ui-chromium", "--reporter=list,html"]
+    environment:
+      <<: *common-env
+    volumes:
+      - ./playwright-report:/app/playwright-report
+      - ./test-results:/app/test-results
+
+  # ── Visual regression tests ─────────────────────────────────────────────────
+  # Note: the image version must match the version in package.json
+  test-visual:
+    build: .
+    image: multi-agent-playwright:latest
+    command: ["npx", "playwright", "test", "tests/visual", "--project=visual", "--reporter=list,html"]
+    environment:
+      <<: *common-env
+    volumes:
+      - ./playwright-report:/app/playwright-report
+      - ./test-results:/app/test-results
+      - ./tests/visual/visual.spec.ts-snapshots:/app/tests/visual/visual.spec.ts-snapshots
+
+  # ── Agent-Driven Testing ────────────────────────────────────────────────────
+  agent:
+    build: .
+    image: multi-agent-playwright:latest
+    command: ["npx", "tsx", "agent/test-agent.ts"]
+    environment:
+      <<: *common-env
+    volumes:
+      - ./agent-report.md:/app/agent-report.md
+      - ./agent-screenshots:/app/agent-screenshots
